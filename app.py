@@ -15,6 +15,18 @@ st.set_page_config(
 conn = sqlite3.connect("ehr.db", check_same_thread=False)
 cursor = conn.cursor()
 
+# Create Users Table
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    salt TEXT NOT NULL,
+    role TEXT NOT NULL
+)
+""")
+conn.commit()
+
 # Create Patient Table
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS patients (
