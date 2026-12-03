@@ -54,6 +54,43 @@ CREATE TABLE IF NOT EXISTS medical_history (
     FOREIGN KEY(patient_id) REFERENCES patients(id)
 )
 """)
+# First Admin Account Setup
+cursor.execute("SELECT COUNT(*) FROM users")
+user_count = cursor.fetchone()[0]
+
+if user_count == 0:
+    st.title("Create Admin Account")
+
+    with st.form("create_admin_form"):
+        new_username = st.text_input("Admin Username")
+        new_password = st.text_input("Create Password", type="password")
+        confirm_password = st.text_input("Confirm Password", type="password")
+        create_button = st.form_submit_button("Create Admin")
+
+    if create_button:
+        if not new_username.strip() or len(new_password) < 12:
+            st.error("Enter a username and a password of at least 12 characters.")
+        elif new_password != confirm_password:
+            st.error("Passwords do not match.")
+        else:
+            salt = secrets.token_bytes(16)
+            password_hash = hashlib.pbkdf2_hmac(
+                "sha256",
+                new_password.encode("utf-8"),
+                salt,
+                600000
+            ).hex()
+
+            cursor.execute(
+                "INSERT INTO users (username, password_hash, salt, role) VALUES (?, ?, ?, ?)",
+                (new_username.strip(), password_hash, salt.hex(), "admin")
+            )
+            conn.commit()
+            st.success("Admin account created successfully!")
+            st.rerun()
+
+    st.stop()
+
 # Admin and Doctor Login System
 
 if "authenticated" not in st.session_state:
